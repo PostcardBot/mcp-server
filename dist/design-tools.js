@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.DESIGN_TOOLS = void 0;
+exports.DESIGN_TOOLS = exports.SIZE_FIELD = void 0;
 exports.runDesignTool = runDesignTool;
 const https = { type: 'string', pattern: '^https://', maxLength: 2048, description: 'Public HTTPS URL without credentials.' };
 const address = {
@@ -19,6 +19,10 @@ const address = {
 const idPattern = /^design_[a-f0-9]{32}$/;
 const hashPattern = /^[a-f0-9]{64}$/;
 const designId = { type: 'string', pattern: idPattern.source, description: 'Exact design_id from create_design_proof.' };
+exports.SIZE_FIELD = {
+    type: 'string', enum: ['4x6', '6x9'], default: '4x6',
+    description: 'Default 4x6 (standard). Choose 6x9 only on explicit request and only for US recipients. Large adds $0.25 to the US prepaid tier rate per card. The entire order must be covered by prepaid balance. Preview the selected size before ordering.',
+};
 exports.DESIGN_TOOLS = [
     {
         name: 'create_design_proof',
@@ -28,6 +32,7 @@ exports.DESIGN_TOOLS = [
             type: 'object', additionalProperties: false,
             required: ['to', 'from', 'front', 'back'],
             properties: {
+                size: exports.SIZE_FIELD,
                 to: { ...address, description: 'Recipient mailing address.' },
                 from: { ...address, description: 'Return address.' },
                 front: {
@@ -43,7 +48,7 @@ exports.DESIGN_TOOLS = [
                     properties: {
                         template: { type: 'string', enum: ['minimal', 'heritage', 'business', 'custom'], default: 'minimal' },
                         message: { type: 'string', maxLength: 350, description: 'Message for a built-in template. Include it in the artwork for custom backs.' },
-                        artwork_url: { ...https, description: 'Required for custom backs. Supply finished artwork with postal zones clear. US 1875×1275 px, international 1795×1287 px.' },
+                        artwork_url: { ...https, description: 'Required for custom backs. Keep postal zones clear. US 4x6 uses 1875×1275 px, US 6x9 uses 2775×1875 px, international uses 1795×1287 px.' },
                         qr_url: { ...https, description: 'Optional QR link for the business template.' },
                     },
                 },
@@ -93,7 +98,7 @@ async function runDesignTool(name, args = {}, client) {
     let instruction;
     if (name === 'create_design_proof') {
         result = await client.createDesignProof(args);
-        instruction = 'Proof only. Show both sides and confirm the mailing details and price before ordering.';
+        instruction = 'Proof only. Show both sides and confirm the selected size, mailing details and price before ordering.';
     }
     else {
         const id = args.design_id;

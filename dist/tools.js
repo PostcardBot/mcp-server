@@ -16,6 +16,7 @@ const address = {
     required: ['name', 'address_line1', 'city'],
 };
 const artwork = {
+    size: design_tools_js_1.SIZE_FIELD,
     message: { type: 'string', maxLength: 350, description: 'Message on the back of the postcard' },
     image_url: { type: 'string', description: 'Public HTTPS image URL; use preview_postcard to inspect resolution and cropping' },
     back_template: { type: 'string', enum: ['classic', 'heritage'], description: 'Optional postcard back layout' },

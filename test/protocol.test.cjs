@@ -111,4 +111,22 @@ test('published MCP interface uses the current API without sending real mail', a
     assert.deepEqual(JSON.parse(output(await call('get_pricing'))), reply)
     assert.equal((await call('unknown_tool')).isError, true)
   })
+  await t.test('explicit Large size survives preview, balance lookup and orders', async () => {
+    reply = { balance: 5, lifetime_top_up: 500, tier: { name: 'Prepaid $500+', number: 4 }, current_pricing: { usa: 1, usa_6x9: 1.25, international: 2.29 }, top_up_url: 'https://postcard.bot/buy-credits' }
+    assert.match(output(await call('check_balance')), /USA 6x9: \$1\.25/)
+    reply = {price:1.25, size:'6x9', mode:'preview', will_send:false, warnings:[]}
+    await call('preview_postcard', { ...postcard, size:'6x9' })
+    assert.equal(requests.at(-1).body.size,'6x9')
+    reply = { id:'large', price:1.25, balance_remaining:3.75, status:'pending_review', size:'6x9' }
+    assert.match(output(await call('send_postcard', { ...postcard, size:'6x9' })),/Size: 6x9/)
+    assert.equal(requests.at(-1).body.size,'6x9')
+    reply = { bulk_id:'bulk_large', size:'6x9', total:2, total_cost:2.50, status:'queued' }
+    assert.match(output(await call('bulk_send', { size:'6x9', recipients:[address,address], from:address, message:'Hello', image_url:postcard.image_url })), /Size: 6x9/)
+    assert.equal(requests.at(-1).body.size,'6x9')
+    const before = requests.length
+    status = 402
+    reply = { error:'Insufficient balance', balance:1, price:1.25 }
+    assert.equal((await call('send_postcard', { ...postcard, size:'6x9' })).isError, true)
+    assert.equal(requests.length, before + 1)
+  })
 })

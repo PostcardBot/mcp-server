@@ -48,6 +48,12 @@ export declare const TOOLS: ({
                 enum: string[];
                 description: string;
             };
+            size: {
+                type: string;
+                enum: string[];
+                default: string;
+                description: string;
+            };
             message: {
                 type: string;
                 maxLength: number;
@@ -169,6 +175,12 @@ export declare const TOOLS: ({
     inputSchema: {
         type: "object";
         properties: {
+            size: {
+                type: string;
+                enum: string[];
+                default: string;
+                description: string;
+            };
             message: {
                 type: string;
                 maxLength: number;

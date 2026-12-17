@@ -1,4 +1,10 @@
 import type { Tool } from '@modelcontextprotocol/sdk/types.js';
+export declare const SIZE_FIELD: {
+    type: string;
+    enum: string[];
+    default: string;
+    description: string;
+};
 export declare const DESIGN_TOOLS: Tool[];
 type Payload = Record<string, unknown>;
 export interface DesignClient {

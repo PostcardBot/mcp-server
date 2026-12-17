@@ -71,6 +71,11 @@ test('custom orders require an exact proof and explicit approval', async () => {
     assert.equal(tools.length, 12)
     assert.equal(new Set(tools.map(t => t.name)).size, tools.length)
     const byName = Object.fromEntries(tools.map(tool => [tool.name, tool]))
+    for(const name of ['create_design_proof','preview_postcard','send_postcard','bulk_send']){
+      assert.deepEqual(byName[name].inputSchema.properties.size.enum,['4x6','6x9'])
+      assert.equal(byName[name].inputSchema.properties.size.default,'4x6')
+    }
+    draft.size = '6x9'
     assert.equal(byName.get_design_proof.annotations.readOnlyHint, true)
     assert.equal(byName.create_design_proof.annotations.idempotentHint, false)
     assert.equal(byName.send_approved_design.annotations.idempotentHint, true)

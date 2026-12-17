@@ -1,3 +1,5 @@
+export type PostcardSize = '4x6' | '6x9'
+
 export interface Address {
   name: string
   address_line1: string
@@ -9,6 +11,7 @@ export interface Address {
 }
 
 export interface SendPostcardParams {
+  size?: PostcardSize
   to: Address
   from: Address
   message: string
@@ -18,6 +21,7 @@ export interface SendPostcardParams {
 }
 
 export interface SendPostcardResponse {
+  size?: PostcardSize
   id: string
   status: string
   message?: string
@@ -37,6 +41,7 @@ export interface PricingTierSummary {
 }
 
 export interface PostcardStatusResponse {
+  size?: PostcardSize
   id: string
   status: string
   error?: string | null
@@ -62,10 +67,11 @@ export interface PostcardStatusResponse {
 
 export interface PricingResponse {
   postcards: {
-    usa: { price: number; currency: string; note?: string }
+    usa: { price: number; price_6x9?: number; currency: string; note?: string }
     international: { price: number; currency: string; note?: string }
   }
   minimum_top_up: number
+  prepaid_6x9: { destination: string; surcharge: number; currency: string; requires_full_balance: boolean; custom_artwork: boolean; width_px: number; height_px: number }
   pricing_notice: string
   tier_notice: string
   volume_tiers: Array<{
@@ -74,6 +80,7 @@ export interface PricingResponse {
     min_top_up: number
     max_top_up: number | null
     usa_price: number
+    usa_6x9_price: number
     international_price: number
   }>
   api_subscription_plans?: []
@@ -101,12 +108,14 @@ export interface BalanceResponse {
   pricing_protected_until?: string | null
   current_pricing: {
     usa: number
+    usa_6x9: number
     international: number
   }
   top_up_url: string
 }
 
 export interface BulkSendParams {
+  size?: PostcardSize
   recipients: Address[]
   from: Address
   message: string
@@ -115,6 +124,7 @@ export interface BulkSendParams {
 }
 
 export interface PreviewPostcardResponse {
+  size?: PostcardSize
   mode: 'preview'
   will_send: false
   can_send: boolean
@@ -125,6 +135,7 @@ export interface PreviewPostcardResponse {
 }
 
 export interface BulkStatusResponse {
+  size?: PostcardSize
   bulk_id: string
   status: string
   total: number
@@ -139,6 +150,7 @@ export interface BulkStatusResponse {
 }
 
 export interface BulkSendResponse {
+  size?: PostcardSize
   bulk_id: string
   status: 'queued'
   total: number

@@ -5,7 +5,7 @@ The [npm package](https://www.npmjs.com/package/@postcardbot/mcp-server)
 provides 12 local tools. Custom fronts and backs are included at your normal
 card rate, with no subscription, design fee or Postcard.bot logo.
 
-**US 4×6 postcards cost $1.00 each at $500 in lifetime paid top-ups.**
+**At $500 in lifetime paid top-ups, US 4×6 cards cost $1.00 and 6×9 cards cost $1.25.**
 Printing and postage are included. [See all rates](#pricing).
 
 ## Connect with npm
@@ -19,7 +19,7 @@ npx -y @postcardbot/mcp-server@latest
 ```
 
 The server communicates over stdio. To pin this release, use
-`npx -y @postcardbot/mcp-server@1.4.1`. Restart your client after changing
+`npx -y @postcardbot/mcp-server@1.5.0`. Restart your client after changing
 the configuration. For clients that use `mcpServers`, the following example
 assumes the key is available to the child process. If your client isolates
 its environment, supply `POSTCARDBOT_API_KEY` through its private settings.
@@ -57,27 +57,42 @@ Prices are in USD per card and include printing and postage. Previewing
 is free. Local and API orders draw from [prepaid balance](https://postcard.bot/buy-credits).
 Lifetime paid top-ups determine your tier, even after you spend the balance.
 
-| Lifetime paid top-ups | US | International |
-| --- | ---: | ---: |
-| Standard rate | $2.99 | $2.99 |
-| $5+ | $1.79 | $2.79 |
-| $50+ | $1.49 | $2.49 |
-| $200+ | $1.29 | $2.29 |
-| $500+ | $1.00 | $2.29 |
+| Lifetime paid top-ups | US 4×6 | US 6×9 | International |
+| --- | ---: | ---: | ---: |
+| Standard rate | $2.99 | $2.99 | $2.99 |
+| $5+ | $1.79 | $2.04 | $2.79 |
+| $50+ | $1.49 | $1.74 | $2.49 |
+| $200+ | $1.29 | $1.54 | $2.29 |
+| $500+ | $1.00 | $1.25 | $2.29 |
 
-A single $500 top-up or several smaller top-ups totaling $500 qualify.
-At that tier, a $500 balance covers 500 US cards. The rate applies to a
-single send, a batch or custom artwork. The international rate reaches
-$2.29 at $200 and stays there.
+**Large 6×9 is for US delivery only.** It adds $0.25 to the discounted US
+rate for each card. A $500 prepaid balance at the highest public tier covers
+500 Classic cards or 400 Large cards, including custom artwork. The sender
+can be outside the US.
 
 The minimum top-up is $5. Check [public rates](https://postcard.bot/api/v1/pricing)
 with `get_pricing` and your actual rate with `check_balance`. Existing agreements
 and protected rates still apply. A top-up can change the price, so refresh the
 proof before approving an order.
 
-US orders through MCP and the API use the standard 4×6 inch format.
-The [web editor](https://postcard.bot/send) also offers 6×9 inch cards for US
-single-card retail orders at the same $2.99 price.
+## Choose a size
+
+Version 1.5.0 supports the optional top-level `size` field on
+`preview_postcard`, `send_postcard` (local), `bulk_send` and
+`create_design_proof`. Omit the field for the standard format or pass
+`"size": "4x6"`. Use `"size": "6x9"` only when the sender asks for Large.
+Every recipient in a Large batch must be in the US.
+
+- Preview the selected size for free. Confirm the size, design, recipients
+  and total before ordering. Hosted receipt lookups and custom approvals
+  use the saved proof, so changing the size requires a new proof.
+- Check `current_pricing.usa_6x9` in the REST balance response or the 6×9
+  line in `check_balance`. The quoted price already includes the upgrade.
+- A Large order requires enough prepaid dollars for the full total. If
+  funds are insufficient, add balance and confirm a new quote. The service
+  does not switch to a credit, a payment card or the smaller format.
+- The [web editor](https://postcard.bot/send) keeps both US retail sizes
+  at $2.99. International cards use the standard format.
 
 ## Hosted MCP
 
@@ -140,6 +155,7 @@ sample URLs and addresses before use.
 {
   "from": { "name": "Example Studio", "address_line1": "1 Example St", "city": "Oakland", "state": "CA", "zip": "94610", "country": "US" },
   "to": { "name": "Alex Example", "address_line1": "2 Example Rd", "city": "Boston", "state": "MA", "zip": "02110", "country": "US" },
+  "size": "6x9",
   "front": { "layout": "full_bleed", "image_urls": ["https://example.com/front.jpg"] },
   "back": { "template": "custom", "artwork_url": "https://example.com/back.png" },
   "brand": { "name": "Example Studio" }
@@ -153,7 +169,8 @@ sample URLs and addresses before use.
   `brand.logoUrl` to use your own logo. Omitting `brand` uses the saved profile
   or sender name.
 - Use direct HTTPS links to JPEG, PNG or WebP files. Respect the mailing
-  areas shown in the [US guide, 1875 × 1275 px](https://postcard.bot/api/v1/designs/guides/us)
+  areas shown in the [US 4×6 guide, 1875 × 1275 px](https://postcard.bot/api/v1/designs/guides/us),
+  [US 6×9 guide, 2775 × 1875 px](https://postcard.bot/api/v1/designs/guides/us?size=6x9)
   or the [international guide, 1795 × 1287 px](https://postcard.bot/api/v1/designs/guides/international).
 
 Show the sender both images, the mailing details, price and any warnings.
