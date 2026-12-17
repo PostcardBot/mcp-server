@@ -8,6 +8,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js'
 import { PostcardBotClient } from './client.js'
 import { TOOLS } from './tools.js'
+import { runDesignTool } from './design-tools.js'
 import { VERSION } from './version.js'
 
 const apiKey = process.env.POSTCARDBOT_API_KEY
@@ -38,6 +39,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
   try {
     switch (name) {
+      case 'create_design_proof':
+      case 'get_design_proof':
+      case 'send_approved_design':
+        return await runDesignTool(name, args, client)
       case 'preview_postcard': {
         const result = await client.previewPostcard(args as unknown as Parameters<typeof client.previewPostcard>[0])
         return { content: [{ type: 'text', text: 'Preview only — no balance deducted and no postcard sent.\n' + JSON.stringify(result, null, 2) }] }
@@ -192,7 +197,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     return {
       content: [{
         type: 'text',
-        text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+        text: (error instanceof Error ? error.message : 'Request failed.').replaceAll(apiKey, '[redacted]') +
+          (name === 'send_approved_design' ? ' Check get_design_proof before retrying this exact approval.' : ''),
       }],
       isError: true,
     }
@@ -204,7 +210,7 @@ async function main() {
   await server.connect(transport)
 }
 
-main().catch((error) => {
-  process.stderr.write(`Fatal error: ${error}\n`)
+main().catch(() => {
+  process.stderr.write('Unable to start the Postcard.bot MCP server.\n')
   process.exit(1)
 })

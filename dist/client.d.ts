@@ -4,6 +4,9 @@ export declare class PostcardBotClient {
     private baseUrl;
     constructor(apiKey: string, baseUrl?: string);
     private request;
+    createDesignProof(input: Record<string, unknown>): Promise<Record<string, unknown>>;
+    getDesignProof(id: string): Promise<Record<string, unknown>>;
+    sendApprovedDesign(id: string, hash: string): Promise<Record<string, unknown>>;
     sendPostcard(params: SendPostcardParams): Promise<SendPostcardResponse>;
     previewPostcard(params: SendPostcardParams): Promise<PreviewPostcardResponse>;
     getBulkStatus(id: string): Promise<BulkStatusResponse>;

@@ -76,20 +76,15 @@ export interface PricingResponse {
     usa_price: number
     international_price: number
   }>
-  api_subscription_plans?: Array<{
-    id: string
-    name: string
-    price_monthly: number
-    price_per_billing_period?: number
-    annual_total?: number | null
-    usa_price?: number
-    international_price?: number
-    availability?: string
-    request_access_url?: string
-    billing: 'monthly' | 'annual'
-    grants_tier: string
-    note?: string
-  }>
+  api_subscription_plans?: []
+  custom_designs?: {
+    enabled: boolean
+    requires_subscription: false
+    additional_fee: number
+    currency: 'USD'
+    price: string
+    guide_url: string
+  }
 }
 
 export interface BalanceResponse {

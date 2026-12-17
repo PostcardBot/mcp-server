@@ -1,3 +1,5 @@
+import { DESIGN_TOOLS } from './design-tools.js'
+
 const address = {
   type: 'object' as const,
   properties: {
@@ -30,6 +32,7 @@ const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: t
 const paidSend = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }
 
 export const TOOLS = [
+  ...DESIGN_TOOLS,
   {
     name: 'preview_postcard',
     description: 'Preview a postcard without sending physical mail or deducting balance. Returns the current account price, balance sufficiency, image/QR checks, back preview and warnings. A preview is not an order or a price reservation.',
@@ -50,7 +53,7 @@ export const TOOLS = [
   },
   {
     name: 'get_pricing',
-    description: 'Read current public retail/prepaid pricing and announced subscription plans. Subscription availability may be early_access. Account-specific protected prices are returned by check_balance.',
+    description: 'Read public retail and prepaid rates. Custom artwork is included at the normal account price without a subscription. Check account-specific prices with check_balance.',
     inputSchema: { type: 'object' as const, properties: {} },
     annotations: readOnly,
   },

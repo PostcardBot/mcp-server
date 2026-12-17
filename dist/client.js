@@ -21,8 +21,9 @@ class PostcardBotClient {
             },
             ...(body ? { body: JSON.stringify(body) } : {}),
             signal: AbortSignal.timeout(30000),
+            redirect: 'error',
         });
-        const data = await res.json().catch(() => {
+        const data = await res.text().then(text => JSON.parse(text.replaceAll(this.apiKey, '[redacted]'))).catch(() => {
             throw new Error(`HTTP ${res.status}: the API returned a non-JSON response`);
         });
         if (!res.ok) {
@@ -34,6 +35,15 @@ class PostcardBotClient {
             throw new Error(`${errorMsg}${details}${balanceInfo}`);
         }
         return data;
+    }
+    async createDesignProof(input) {
+        return this.request('POST', '/designs', input);
+    }
+    async getDesignProof(id) {
+        return this.request('GET', '/designs/' + encodeURIComponent(id));
+    }
+    async sendApprovedDesign(id, hash) {
+        return this.request('POST', '/designs/' + encodeURIComponent(id) + '/send', { proof_hash: hash });
     }
     async sendPostcard(params) {
         return this.request('POST', '/postcards', params);

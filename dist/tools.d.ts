@@ -1,4 +1,43 @@
 export declare const TOOLS: ({
+    inputSchema: {
+        [x: string]: unknown;
+        type: "object";
+        properties?: {
+            [x: string]: object;
+        } | undefined;
+        required?: string[] | undefined;
+    };
+    name: string;
+    description?: string | undefined;
+    outputSchema?: {
+        [x: string]: unknown;
+        type: "object";
+        properties?: {
+            [x: string]: object;
+        } | undefined;
+        required?: string[] | undefined;
+    } | undefined;
+    annotations?: {
+        title?: string | undefined;
+        readOnlyHint?: boolean | undefined;
+        destructiveHint?: boolean | undefined;
+        idempotentHint?: boolean | undefined;
+        openWorldHint?: boolean | undefined;
+    } | undefined;
+    execution?: {
+        taskSupport?: "optional" | "required" | "forbidden" | undefined;
+    } | undefined;
+    _meta?: {
+        [x: string]: unknown;
+    } | undefined;
+    icons?: {
+        src: string;
+        mimeType?: string | undefined;
+        sizes?: string[] | undefined;
+        theme?: "light" | "dark" | undefined;
+    }[] | undefined;
+    title?: string | undefined;
+} | {
     name: string;
     description: string;
     inputSchema: {
@@ -115,9 +154,6 @@ export declare const TOOLS: ({
         type: "object";
         properties: {
             postcard_id?: undefined;
-            url?: undefined;
-            events?: undefined;
-            webhook_id?: undefined;
         };
         required?: undefined;
     };
@@ -227,9 +263,6 @@ export declare const TOOLS: ({
                 required: string[];
             };
             postcard_id?: undefined;
-            url?: undefined;
-            events?: undefined;
-            webhook_id?: undefined;
         };
         required: string[];
     };
@@ -250,60 +283,6 @@ export declare const TOOLS: ({
                 minLength: number;
                 description: string;
             };
-            url?: undefined;
-            events?: undefined;
-            webhook_id?: undefined;
-        };
-        required: string[];
-    };
-    annotations: {
-        readOnlyHint: boolean;
-        destructiveHint: boolean;
-        idempotentHint: boolean;
-        openWorldHint: boolean;
-    };
-} | {
-    name: string;
-    description: string;
-    inputSchema: {
-        type: "object";
-        properties: {
-            url: {
-                type: string;
-                description: string;
-            };
-            events: {
-                type: string;
-                minItems: number;
-                items: {
-                    type: string;
-                    enum: string[];
-                };
-            };
-            postcard_id?: undefined;
-            webhook_id?: undefined;
-        };
-        required: string[];
-    };
-    annotations: {
-        readOnlyHint: boolean;
-        destructiveHint: boolean;
-        idempotentHint: boolean;
-        openWorldHint: boolean;
-    };
-} | {
-    name: string;
-    description: string;
-    inputSchema: {
-        type: "object";
-        properties: {
-            webhook_id: {
-                type: string;
-                minLength: number;
-            };
-            postcard_id?: undefined;
-            url?: undefined;
-            events?: undefined;
         };
         required: string[];
     };

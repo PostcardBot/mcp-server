@@ -6,6 +6,7 @@ const stdio_js_1 = require("@modelcontextprotocol/sdk/server/stdio.js");
 const types_js_1 = require("@modelcontextprotocol/sdk/types.js");
 const client_js_1 = require("./client.js");
 const tools_js_1 = require("./tools.js");
+const design_tools_js_1 = require("./design-tools.js");
 const version_js_1 = require("./version.js");
 const apiKey = process.env.POSTCARDBOT_API_KEY;
 if (!apiKey) {
@@ -22,6 +23,10 @@ server.setRequestHandler(types_js_1.CallToolRequestSchema, async (request) => {
     const { name, arguments: args } = request.params;
     try {
         switch (name) {
+            case 'create_design_proof':
+            case 'get_design_proof':
+            case 'send_approved_design':
+                return await (0, design_tools_js_1.runDesignTool)(name, args, client);
             case 'preview_postcard': {
                 const result = await client.previewPostcard(args);
                 return { content: [{ type: 'text', text: 'Preview only — no balance deducted and no postcard sent.\n' + JSON.stringify(result, null, 2) }] };
@@ -169,7 +174,8 @@ server.setRequestHandler(types_js_1.CallToolRequestSchema, async (request) => {
         return {
             content: [{
                     type: 'text',
-                    text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+                    text: (error instanceof Error ? error.message : 'Request failed.').replaceAll(apiKey, '[redacted]') +
+                        (name === 'send_approved_design' ? ' Check get_design_proof before retrying this exact approval.' : ''),
                 }],
             isError: true,
         };
@@ -179,8 +185,8 @@ async function main() {
     const transport = new stdio_js_1.StdioServerTransport();
     await server.connect(transport);
 }
-main().catch((error) => {
-    process.stderr.write(`Fatal error: ${error}\n`);
+main().catch(() => {
+    process.stderr.write('Unable to start the Postcard.bot MCP server.\n');
     process.exit(1);
 });
 //# sourceMappingURL=index.js.map

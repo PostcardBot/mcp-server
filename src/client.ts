@@ -36,9 +36,10 @@ export class PostcardBotClient {
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
       signal: AbortSignal.timeout(30000),
+      redirect: 'error',
     })
 
-    const data = await res.json().catch(() => {
+    const data = await res.text().then(text => JSON.parse(text.replaceAll(this.apiKey, '[redacted]'))).catch(() => {
       throw new Error(`HTTP ${res.status}: the API returned a non-JSON response`)
     })
 
@@ -52,6 +53,18 @@ export class PostcardBotClient {
     }
 
     return data as T
+  }
+
+  async createDesignProof(input: Record<string, unknown>) {
+    return this.request<Record<string, unknown>>('POST', '/designs', input)
+  }
+
+  async getDesignProof(id: string) {
+    return this.request<Record<string, unknown>>('GET', '/designs/' + encodeURIComponent(id))
+  }
+
+  async sendApprovedDesign(id: string, hash: string) {
+    return this.request<Record<string, unknown>>('POST', '/designs/' + encodeURIComponent(id) + '/send', { proof_hash: hash })
   }
 
   async sendPostcard(params: SendPostcardParams): Promise<SendPostcardResponse> {

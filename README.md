@@ -1,179 +1,182 @@
 # @postcardbot/mcp-server
 
-A local MCP server for [Postcard.bot](https://postcard.bot). Preview, send and track
-physical postcards from an MCP-compatible client, using your Postcard.bot API key.
+Preview, order and track physical photo postcards with an MCP client.
+The [npm package](https://www.npmjs.com/package/@postcardbot/mcp-server)
+provides 12 local tools. Version **1.4.0** adds custom fronts and backs at
+your normal card rate. No design fee, subscription or Postcard.bot logo.
 
-## Install and connect
+## Connect with npm
 
-Requires **Node.js 20+**. Get a key in your [account](https://postcard.bot/account).
-You can preview before funding; sending requires [prepaid balance](https://postcard.bot/buy-credits).
+Install Node.js 20 or newer, then create a [Postcard.bot API key](https://postcard.bot/account?tab=api-keys).
+Set `POSTCARDBOT_API_KEY` in the MCP client's private environment. Keep the key
+out of prompts and source control.
 
-For clients that use an `mcpServers` configuration:
+```sh
+npx -y @postcardbot/mcp-server@latest
+```
+
+The server communicates over stdio. To pin this release, use
+`npx -y @postcardbot/mcp-server@1.4.0`. Restart your client after changing
+the configuration. For clients that use `mcpServers`, the following example
+assumes the key is available to the child process. If your client isolates
+its environment, supply `POSTCARDBOT_API_KEY` through its private settings.
 
 ```json
 {
   "mcpServers": {
     "postcardbot": {
       "command": "npx",
-      "args": ["-y", "@postcardbot/mcp-server@latest"],
-      "env": {
-        "POSTCARDBOT_API_KEY": "pk_live_your_key_here"
-      }
+      "args": ["-y", "@postcardbot/mcp-server@latest"]
     }
   }
 }
 ```
 
-Keep the real key private. Restart the MCP client after changing configuration or
-updating the package. Pin `@postcardbot/mcp-server@1.3.0` for a reproducible version,
-or use `@latest` to follow new releases. The server uses stdio; it is not an HTTP
-server and does not open a local listening port.
+For Claude Code, run this from an environment that provides your API key.
 
-| Environment variable | Required | Purpose |
-| --- | --- | --- |
-| `POSTCARDBOT_API_KEY` | Yes | API key from your account |
-| `POSTCARDBOT_API_URL` | No | Server origin override; defaults to `https://postcard.bot` |
-
-An origin override is not a sandbox switch. `send_postcard` and `bulk_send` create
-paid physical-mail orders. The wrapper does not automatically retry requests:
-a timed-out send may already have been accepted, so check before repeating it.
-
-### Hosted alternative
-
-For a client supporting remote Streamable HTTP and OAuth, use its remote-server
-setup with:
-
-```text
-https://postcard.bot/api/mcp
+```sh
+claude mcp add --transport stdio postcardbot -- npx -y @postcardbot/mcp-server@latest
 ```
 
-Follow the client's sign-in flow. This hosted service is deployed separately;
-its advertised tool list may differ from the local npm package documented below.
-Do not put a remote URL into a client's local stdio configuration.
+Start with a free check.
 
-## Tools in 1.3.0
+> Check my balance and current rates, then preview a postcard using my photo,
+> message and addresses. Show the price and any print warnings. Wait for my
+> approval before sending.
 
-| Tool | Behavior |
-| --- | --- |
-| `preview_postcard` | Price, balance sufficiency, image/QR checks, back preview and warnings; **no mail or balance deduction** |
-| `send_postcard` | Place one paid order; may return `pending_review` |
-| `bulk_send` | Queue 1–5,000 recipients with shared artwork and sender |
-| `check_balance` | Read actual account prices, balance, lifetime top-ups and any protection expiry |
-| `get_pricing` | Read current public pricing and subscription availability |
-| `check_status` | Read postcard or bulk-job status, including failure/refund information |
-| `list_webhooks` | List the account's webhook endpoints |
-| `create_webhook` | Register an HTTPS endpoint; returns its signing secret once |
-| `delete_webhook` | Remove a webhook by ID |
-
-Read-only tools are annotated as such. Paid sends are marked non-idempotent and
-write-capable so clients can distinguish them from previews.
-
-### Preview and single-card inputs
-
-- `to` and `from`: `name`, `address_line1`, `city`; optional `address_line2`.
-  Supply `state` and `zip` for US addresses. `country` defaults to US; use two-letter codes.
-- `message`: up to 350 characters.
-- `image_url`: a publicly accessible HTTPS image URL. Preview checks the image
-  dimensions and fit for the destination.
-- `image_fit_mode`: optional `cover` (crop to fill) or `contain` (preserve with borders).
-- `back_template`: optional `classic` or `heritage`.
-
-Start with a prompt such as:
-
-> Preview a postcard using this photo, sender, recipient and message. Show me the
-> price and any warnings, but do not send it yet.
-
-A preview does not reserve a price or balance. Call `check_balance` for current
-account rates and explicitly request a send when ready.
-
-### Bulk and delivery status
-
-`bulk_send` accepts `recipients`, `from`, `message`, `image_url`, and optional
-`back_template`. `{{name}}` expands to the recipient's first name. Cost is reserved
-upfront and processing is asynchronous; review holds can delay printing.
-
-Pass either the postcard ID or `bulk_id` in `check_status.postcard_id`:
-
-```json
-{"postcard_id": "bulk_example"}
-```
-
-- **`pending_review`**: paid and queued; not yet submitted for printing.
-- **`sent`**: accepted for printing; not proof of delivery.
-- **`failed` / `cancelled`**: check the returned reason and refund information.
-- A bulk job's **`processed`** count may include cards still under review.
-
-Delivery estimates are not guarantees. Fulfilment routing is internal; no supplier
-field is required or displayed by the package.
-
-### Webhooks
-
-`create_webhook` takes `url` and an `events` array. Supported event names are
-`postcard.created`, `postcard.sent`, `postcard.delivered`, `postcard.failed`, and
-`postcard.returned`. Save the returned secret securely.
-
-Verify the raw body against `X-PostcardBot-Signature`:
-` t=UNIX_SECONDS,v1=BASE64_HMAC_SHA256 `, signing `timestamp.rawBody` with the issued
-secret. Preserve Base64 padding. Payloads have an `event`, `timestamp`, and `data`
-envelope; postcard fields are inside `data`. Bulk summaries use `data.is_bulk` and
-`data.bulk_id`. Make receiver-side business actions idempotent.
-
-[Node, Python and cURL examples](https://github.com/PostcardBot/postcard-examples)
-include tested webhook receivers.
+The optional `POSTCARDBOT_API_URL` overrides the API origin and defaults to
+`https://postcard.bot`. Use only a trusted server. The override does not
+enable a sandbox.
 
 ## Pricing
 
-USD per postcard, including printing and postage. Snapshot: **October 28, 2026**.
-Use `get_pricing` for live public rates and `check_balance` for account-specific rates.
+Prices are in USD per card and include printing and postage. Previewing
+is free. Local and API orders draw from [prepaid balance](https://postcard.bot/buy-credits).
+Lifetime paid top-ups determine your tier, even after you spend the balance.
 
-| Option | Lifetime paid top-ups | US | International |
-| --- | ---: | ---: | ---: |
-| Pay as you go | None | $2.99 | $2.99 |
-| Prepaid | $5+ | $1.99 | $2.79 |
-| Prepaid | $50+ | $1.69 | $2.69 |
-| Prepaid | $500+ | $1.49 | $2.49 |
+| Lifetime paid top-ups | US | International |
+| --- | ---: | ---: |
+| Standard rate | $2.99 | $2.99 |
+| $5+ | $1.79 | $2.79 |
+| $50+ | $1.49 | $2.49 |
+| $200+ | $1.29 | $2.29 |
 
-Minimum top-up is $5. These are cumulative funding thresholds, not card counts.
-Balance and lifetime progress do not expire; per-card rates may change. Eligible
-existing funded accounts keep previous rates through **December 31, 2026 Pacific**.
-`check_balance` reports the actual rate and `pricing_protected_until` where applicable.
+The minimum top-up is $5. Check [public rates](https://postcard.bot/api/v1/pricing)
+with `get_pricing` and your actual rate with `check_balance`. Existing agreements
+and protected rates still apply. A top-up can change the price, so refresh the
+proof before approving an order.
 
-### White-label early access
+US orders through MCP and the API use the standard 4×6 inch format.
+The [web editor](https://postcard.bot/send) also offers 6×9 inch cards for US
+single-card retail orders at the same $2.99 price.
 
-[White-label plans](https://postcard.bot/business/white-label) are announced, with
-free early-access requests. Paid subscriptions are not open yet. Standard MCP
-sending does not automatically enable custom white-label designs.
+## Hosted MCP
 
-| Planned plan | Subscription | US/card | International/card |
-| --- | --- | ---: | ---: |
-| Business | $99/month | $0.99 | $2.19 |
-| Pro monthly | $199/month | $0.89 | $2.09 |
-| Pro yearly | $1,999/year | $0.89 | $2.09 |
+Connect to `https://postcard.bot/api/mcp` with Streamable HTTP and OAuth.
+Hosted MCP offers nine tools. Webhook management is available through the
+local server and REST.
 
-Cards are charged separately from subscription fees.
+- For standard cards and batches, open the returned `approval_url`. The
+  account owner reviews the artwork, recipients and total on Postcard.bot.
+  Their approval places the order. Use the original proof or batch request to
+  retrieve the receipt. Never place a second order through another channel.
+- For custom designs, the default `mcp:tools` scope allows creating and
+  reading proofs. To order, reconnect with `mcp:tools mcp:design_orders`
+  and select **Allow paid custom postcard orders**. Review the exact proof
+  and price with the sender before using `send_approved_design`.
+- The local npm server uses an API key and can place paid orders directly.
+  Ask for explicit approval before each purchase.
+
+## Local tools
+
+| Tool | What it does |
+| --- | --- |
+| `get_pricing` | Read public prices and prepaid tiers. |
+| `check_balance` | Read your balance, account rates and any protection expiry. |
+| `preview_postcard` | Check an image, message, price and warnings for free. |
+| `send_postcard` | Place one paid standard postcard order. |
+| `bulk_send` | Reserve the total and queue 1–5,000 cards with a shared design. |
+| `check_status` | Look up a postcard or bulk job by ID. |
+| `create_design_proof` | Prepare both sides and a 24-hour quote for one recipient. |
+| `get_design_proof` | Retrieve the saved proof and any accepted order. |
+| `send_approved_design` | Charge prepaid balance once for the approved design. |
+| `list_webhooks` | List registered webhook endpoints. |
+| `create_webhook` | Register an HTTPS endpoint and receive its signing secret once. |
+| `delete_webhook` | Remove the specified endpoint. |
+
+### Standard cards and batches
+
+For a single card, supply `to`, `from`, `message` (up to 350 characters) and
+a direct public HTTPS `image_url`. Each address needs `name`, `address_line1`
+and `city`. Use two-letter country codes and include the state and ZIP for US
+addresses. Choose `image_fit_mode` of `cover` or `contain` and a `back_template`
+of `classic` or `heritage`. Review any cropping or resolution warnings.
+
+For batches, use `recipients` in place of `to`. In the message,
+`{{name}}` expands to each recipient's first name. Confirm the list, sample
+and total before submitting. Use the returned `bulk_id` as the
+`postcard_id` argument to `check_status`.
+
+A timeout can happen after a purchase. Check for an existing order before
+retrying. A card marked `pending_review` is paid and waiting for review.
+`sent` means the printer accepted it. Check delivery status separately.
+For failed or cancelled orders, inspect the reason and refund fields.
+
+## Custom designs
+
+Use `create_design_proof` with both addresses and your artwork. Replace the
+sample URLs and addresses before use.
+
+```json
+{
+  "from": { "name": "Example Studio", "address_line1": "1 Example St", "city": "Oakland", "state": "CA", "zip": "94610", "country": "US" },
+  "to": { "name": "Alex Example", "address_line1": "2 Example Rd", "city": "Boston", "state": "MA", "zip": "02110", "country": "US" },
+  "front": { "layout": "full_bleed", "image_urls": ["https://example.com/front.jpg"] },
+  "back": { "template": "custom", "artwork_url": "https://example.com/back.png" },
+  "brand": { "name": "Example Studio" }
+}
+```
+
+- Choose `full_bleed`, `bordered` or `collage` for the front. Collages take two to four images.
+- Choose `minimal`, `heritage`, `business` or `custom` for the back. Use
+  `qr_url` with Business. Include the message in the artwork for a custom back.
+- Pass `brand` with just a name to omit a saved logo. For a template, add
+  `brand.logoUrl` to use your own logo. Omitting `brand` uses the saved profile
+  or sender name.
+- Use direct HTTPS links to JPEG, PNG or WebP files. Respect the mailing
+  areas shown in the [US guide, 1875 × 1275 px](https://postcard.bot/api/v1/designs/guides/us)
+  or the [international guide, 1795 × 1287 px](https://postcard.bot/api/v1/designs/guides/international).
+
+Show the sender both images, the mailing details, price and any warnings.
+Keep proof links private. Only after explicit approval call
+`send_approved_design` with the exact `design_id`, `proof_hash` and
+`approved: true`. A changed design or price needs a new proof. Custom
+orders go to manual review before printing. After a timeout, retrieve the
+design first. Retrying the same approved ID and hash returns its existing
+receipt without another debit.
+
+## Webhooks
+
+Register an HTTPS URL with `create_webhook`. Subscribe to `postcard.sent`
+and `postcard.failed` for print outcomes. Use `check_status` for delivery
+progress. Store the returned signing secret privately.
+
+Verify the raw request body against `X-PostcardBot-Signature`. The format is
+`t=UNIX_SECONDS,v1=BASE64_HMAC_SHA256`. Sign `timestamp.rawBody` with the
+issued secret and preserve Base64 padding. The envelope contains `event`,
+`timestamp` and `data`. Handle duplicate deliveries safely.
 
 ## Development
 
-```bash
+```sh
 npm ci
 npm test
-npm pack
+npm pack --dry-run
 ```
 
-Tests use a local mock API and real MCP stdio transport; no real key, payment or
-physical mail is needed. `prepack` rebuilds the distributable so the npm artifact
-matches the TypeScript source. Version information is read from `package.json`.
+Tests exercise the compiled server against a loopback API. They require no
+production credentials, payments or physical mail.
 
-## Links
+[Developer guide](https://postcard.bot/developers) · [OpenAPI](https://postcard.bot/api/v1/openapi) · [Examples](https://github.com/PostcardBot/postcard-examples) · [Design workspace](https://postcard.bot/business/white-label) · [Source and issues](https://github.com/PostcardBot/mcp-server) · [Mailing terms](https://postcard.bot/terms)
 
-- [Developer docs](https://postcard.bot/developers)
-- [OpenAPI](https://postcard.bot/api/v1/openapi)
-- [API examples](https://github.com/PostcardBot/postcard-examples)
-- [US artwork guide](https://postcard.bot/api/v1/designs/guides/us)
-- [International artwork guide](https://postcard.bot/api/v1/designs/guides/international)
-- [Source and issues](https://github.com/PostcardBot/mcp-server)
-- [Mailing terms](https://postcard.bot/terms)
-
-## License
-
-MIT
+MIT license.
