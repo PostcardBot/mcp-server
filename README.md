@@ -60,6 +60,13 @@ Lifetime paid top-ups determine your tier, even after you spend the balance.
 | $5+ | $1.79 | $2.79 |
 | $50+ | $1.49 | $2.49 |
 | $200+ | $1.29 | $2.29 |
+| $500+ | $1.00 | $2.29 |
+
+**$500 in lifetime paid top-ups unlocks $1 US 4×6 postcards.** A single
+$500 top-up or several smaller top-ups qualify. The rate applies to a
+single send, a batch or custom artwork. The international rate reaches
+$2.29 at $200 and stays there. A $500 balance covers 500 US cards at
+the standard $500+ rate, including printing and postage.
 
 The minimum top-up is $5. Check [public rates](https://postcard.bot/api/v1/pricing)
 with `get_pricing` and your actual rate with `check_balance`. Existing agreements
