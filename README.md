@@ -2,8 +2,11 @@
 
 Preview, order and track physical photo postcards with an MCP client.
 The [npm package](https://www.npmjs.com/package/@postcardbot/mcp-server)
-provides 12 local tools. Version **1.4.0** adds custom fronts and backs at
-your normal card rate. No design fee, subscription or Postcard.bot logo.
+provides 12 local tools. Custom fronts and backs are included at your normal
+card rate, with no subscription, design fee or Postcard.bot logo.
+
+**US 4×6 postcards cost $1.00 each at $500 in lifetime paid top-ups.**
+Printing and postage are included. [See all rates](#pricing).
 
 ## Connect with npm
 
@@ -16,7 +19,7 @@ npx -y @postcardbot/mcp-server@latest
 ```
 
 The server communicates over stdio. To pin this release, use
-`npx -y @postcardbot/mcp-server@1.4.0`. Restart your client after changing
+`npx -y @postcardbot/mcp-server@1.4.1`. Restart your client after changing
 the configuration. For clients that use `mcpServers`, the following example
 assumes the key is available to the child process. If your client isolates
 its environment, supply `POSTCARDBOT_API_KEY` through its private settings.
@@ -62,11 +65,10 @@ Lifetime paid top-ups determine your tier, even after you spend the balance.
 | $200+ | $1.29 | $2.29 |
 | $500+ | $1.00 | $2.29 |
 
-**$500 in lifetime paid top-ups unlocks $1 US 4×6 postcards.** A single
-$500 top-up or several smaller top-ups qualify. The rate applies to a
+A single $500 top-up or several smaller top-ups totaling $500 qualify.
+At that tier, a $500 balance covers 500 US cards. The rate applies to a
 single send, a batch or custom artwork. The international rate reaches
-$2.29 at $200 and stays there. A $500 balance covers 500 US cards at
-the standard $500+ rate, including printing and postage.
+$2.29 at $200 and stays there.
 
 The minimum top-up is $5. Check [public rates](https://postcard.bot/api/v1/pricing)
 with `get_pricing` and your actual rate with `check_balance`. Existing agreements
