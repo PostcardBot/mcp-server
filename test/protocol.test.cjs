@@ -56,27 +56,36 @@ test('published MCP interface uses the current API without sending real mail', a
   })
   await t.test('paid review hold is not described as sent', async () => {
     status = 202
-    reply = { id: 'hold_test', status: 'pending_review', price: 1.79, balance_remaining: 3.21, message: 'Manual review required' }
+    reply = { id: 'hold_test', status: 'pending_review', price: 1.99, balance_remaining: 3.01, message: 'Manual review required' }
     const result = await call('send_postcard', postcard)
     assert.equal(requests.at(-1).url, '/api/v1/postcards')
     assert.match(output(result), /not yet submitted for printing/)
     assert.match(output(result), /Manual review required/)
+    assert.match(output(result), /Price: \$1\.99/)
+    assert.match(output(result), /Balance remaining: \$3\.01/)
     assert.doesNotMatch(output(result), /sent successfully|delivered successfully/i)
     status = 200
   })
   await t.test('bulk IDs use the bulk status endpoint', async () => {
-    reply = { bulk_id: 'bulk_test', status: 'processing', total: 3, processed: 2, succeeded: 1, failed: 1, total_cost: 5.37 }
+    reply = { bulk_id: 'bulk_test', status: 'processing', total: 3, processed: 2, succeeded: 1, failed: 1, total_cost: 5.97 }
     const result = await call('check_status', { postcard_id: 'bulk_test' })
     assert.equal(requests.at(-1).url, '/api/v1/postcards/bulk/bulk_test')
     assert.match(output(result), /"failed": 1/)
     assert.match(output(result), /not delivery confirmation/)
   })
   await t.test('failed postcard displays reason and refund', async () => {
-    reply = { id: 'hold_failed', status: 'failed', error: 'Address rejected', refund: { amount: 1.79, kind: 'balance' }, queued_since: '2026-10-28T00:00:00Z', to: address }
+    reply = { id: 'hold_failed', status: 'failed', error: 'Address rejected', refund: { amount: 1.99, kind: 'balance' }, queued_since: '2026-10-28T00:00:00Z', to: address }
     const result = await call('check_status', { postcard_id: 'hold_failed' })
     assert.match(output(result), /Address rejected/)
-    assert.match(output(result), /Refund: \$1.79/)
+    assert.match(output(result), /Refund: \$1\.99/)
     assert.match(output(result), /Queued since:/)
+  })
+  await t.test('balance shows both US prices at the first prepaid tier', async () => {
+    reply = { balance: 5, lifetime_top_up: 5, tier: { name: 'Prepaid $5+', number: 1 }, current_pricing: { usa: 1.99, usa_6x9: 2.24, international: 2.79 }, top_up_url: 'https://postcard.bot/buy-credits' }
+    const result = await call('check_balance')
+    assert.match(output(result), /USA: \$1\.99/)
+    assert.match(output(result), /USA 6x9: \$2\.24/)
+    assert.match(output(result), /International: \$2\.79/)
   })
   await t.test('balance displays actual rates and transition expiry', async () => {
     reply = { balance: 5, lifetime_top_up: 20, tier: { name: 'Protected', number: 1 }, current_pricing: { usa: 1.29, international: 2.29 }, pricing_protected_until: '2027-01-01T08:00:00.000Z', top_up_url: 'https://postcard.bot/buy-credits' }
@@ -85,7 +94,7 @@ test('published MCP interface uses the current API without sending real mail', a
     assert.match(output(result), /2027-01-01T08:00:00.000Z/)
   })
   await t.test('bulk submit and webhook operations retain API compatibility', async () => {
-    reply = { bulk_id: 'bulk_test', total: 1, total_cost: 1.79, status: 'queued', status_url: '/api/v1/postcards/bulk/bulk_test' }
+    reply = { bulk_id: 'bulk_test', total: 1, total_cost: 1.99, status: 'queued', status_url: '/api/v1/postcards/bulk/bulk_test' }
     await call('bulk_send', { recipients: [address], from: address, message: 'Hi {{name}}', image_url: postcard.image_url })
     assert.equal(requests.at(-1).url, '/api/v1/postcards/bulk')
     reply = { webhooks: [] }

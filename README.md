@@ -19,7 +19,7 @@ npx -y @postcardbot/mcp-server@latest
 ```
 
 The server communicates over stdio. To pin this release, use
-`npx -y @postcardbot/mcp-server@1.5.0`. Restart your client after changing
+`npx -y @postcardbot/mcp-server@1.5.1`. Restart your client after changing
 the configuration. For clients that use `mcpServers`, the following example
 assumes the key is available to the child process. If your client isolates
 its environment, supply `POSTCARDBOT_API_KEY` through its private settings.
@@ -60,7 +60,7 @@ Lifetime paid top-ups determine your tier, even after you spend the balance.
 | Lifetime paid top-ups | US 4×6 | US 6×9 | International |
 | --- | ---: | ---: | ---: |
 | Standard rate | $2.99 | $2.99 | $2.99 |
-| $5+ | $1.79 | $2.04 | $2.79 |
+| $5+ | $1.99 | $2.24 | $2.79 |
 | $50+ | $1.49 | $1.74 | $2.49 |
 | $200+ | $1.29 | $1.54 | $2.29 |
 | $500+ | $1.00 | $1.25 | $2.29 |
@@ -77,7 +77,7 @@ proof before approving an order.
 
 ## Choose a size
 
-Version 1.5.0 supports the optional top-level `size` field on
+Version 1.5.0 and later support the optional top-level `size` field on
 `preview_postcard`, `send_postcard` (local), `bulk_send` and
 `create_design_proof`. Omit the field for the standard format or pass
 `"size": "4x6"`. Use `"size": "6x9"` only when the sender asks for Large.
